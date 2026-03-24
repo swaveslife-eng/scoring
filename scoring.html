@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аудит карточки — Marketplace Guru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ff:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --t:#3aacb3;--t2:#2a8a91;--t3:#71c3c9;--t4:#e4f4f5;--t5:#18484c;
+  --ink:#0D1117;--ink2:#3D4350;--ink3:#8892A4;--ink4:#B8C0CC;
+  --bg:#FAFBFC;--card:#FFFFFF;--line:#E8ECF0;--line2:#D1D9E0;
+  --hi:#10B981;--mid:#F59E0B;--lo:#EF4444;
+}
+html,body{min-height:100%;font-family:var(--ff);color:var(--ink);
+  background:var(--bg);
+  background-image:radial-gradient(circle,#CBD5E1 1px,transparent 1px);
+  background-size:28px 28px;}
+.shell{width:100%;min-height:100vh;background:var(--card);
+  box-shadow:0 1px 3px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.06);}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:200;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);}
+.tb-inner{display:flex;align-items:center;height:56px;padding:0 24px;gap:0;overflow:hidden;}
+.brand{display:flex;align-items:center;gap:11px;padding-right:20px;
+  border-right:1px solid var(--line);flex-shrink:0;}
+.brand a{display:flex;align-items:center;gap:11px;text-decoration:none;}
+.brand-mark{width:32px;height:32px;background:var(--t);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.brand-mark::before{content:'';position:absolute;top:-8px;right:-8px;
+  width:22px;height:22px;background:rgba(255,255,255,.15);border-radius:50%;}
+.brand-mark svg{width:16px;height:16px;position:relative;z-index:1;}
+.brand-name{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.3px;line-height:1.2;}
+.brand-sub{font-size:11px;color:var(--ink3);font-weight:400;}
+.tb-shop{border:none;background:none;font-family:var(--ff);font-size:14px;font-weight:600;
+  color:var(--ink);padding:4px 12px;margin-left:12px;border-radius:6px;
+  min-width:160px;max-width:220px;transition:background .15s;}
+.tb-shop:focus{outline:none;background:var(--t4);}
+.tb-shop::placeholder{color:var(--ink4);font-weight:400;}
+.tb-tabs{display:flex;gap:4px;flex:1;padding:0 16px;}
+.tb-tab{height:36px;padding:0 14px;border:none;background:none;font-family:var(--ff);
+  font-size:13px;font-weight:500;color:var(--ink3);cursor:pointer;border-radius:8px;
+  transition:all .15s;white-space:nowrap;}
+.tb-tab:hover{background:var(--bg);color:var(--ink);}
+.tb-tab.on{background:var(--t4);color:var(--t2);font-weight:600;}
+.tb-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.btn{height:34px;padding:0 14px;border:none;background:var(--t);color:#fff;border-radius:7px;
+  font-family:var(--ff);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn:hover{background:var(--t2);}
+.btn.out{background:none;color:var(--t);border:1.5px solid var(--t);}
+.btn.out:hover{background:var(--t4);}
+.btn.ghost{background:none;color:var(--ink3);border:1.5px solid var(--line2);}
+.btn.ghost:hover{border-color:var(--ink3);color:var(--ink);}
+
+/* BLOCKS */
+.blk{display:none;padding:28px 32px;}
+.blk.on{display:block;}
+
+/* SLIDE CARD */
+.slide{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;}
+.slide-hdr{display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(120deg,var(--t5) 0%,var(--t) 100%);padding:18px 28px;}
+.slide-hdr-title{font-size:20px;font-weight:800;color:#fff;
+  letter-spacing:1.5px;text-transform:uppercase;line-height:1.2;}
+.slide-hdr-btns{display:flex;gap:8px;}
+.slide-hdr-btns button{height:30px;padding:0 12px;border:1.5px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.1);color:#fff;border-radius:6px;font-family:var(--ff);
+  font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;}
+.slide-hdr-btns button:hover{background:rgba(255,255,255,.25);}
+
+/* BLOCK 1 — FUNNEL */
+.funnel-body{display:grid;grid-template-columns:38% 62%;min-height:480px;}
+.col-check{padding:20px 22px;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;}
+.col-imgs{padding:18px 20px;background:var(--bg);display:flex;flex-direction:column;gap:10px;}
+
+.cl-add-btn{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--line2);
+  background:none;padding:6px 12px;border-radius:6px;font-family:var(--ff);
+  font-size:12px;color:var(--ink3);cursor:pointer;transition:all .15s;margin-bottom:8px;
+  align-self:flex-start;}
+.cl-add-btn:hover{border-color:var(--t);color:var(--t);}
+
+.cl-item{display:flex;align-items:flex-start;gap:7px;
+  padding:7px 0;border-bottom:1px solid var(--line);}
+.cl-item:last-child{border-bottom:none;}
+.cl-num{font-size:11px;font-weight:700;color:var(--ink4);min-width:18px;
+  flex-shrink:0;padding-top:3px;line-height:1.4;}
+.cl-text{flex:1;font-size:13px;color:var(--ink);line-height:1.4;
+  outline:none;border-radius:4px;padding:1px 3px;cursor:text;word-break:break-word;}
+.cl-text.editing{background:var(--t4);}
+.cl-text:not(.editing):hover{background:var(--bg);}
+.cl-btns{display:flex;gap:3px;flex-shrink:0;}
+.cl-btn{width:28px;height:26px;border:1.5px solid var(--line2);background:#fff;
+  border-radius:5px;font-size:13px;font-weight:800;cursor:pointer;
+  transition:all .15s;color:var(--ink4);display:flex;align-items:center;justify-content:center;}
+.cl-btn:hover{border-color:var(--ink3);color:var(--ink);}
+.cl-btn.yes{background:#D1FAE5;border-color:var(--hi);color:#065F46;}
+.cl-btn.partial{background:#FEF3C7;border-color:var(--mid);color:#92400E;}
+.cl-btn.no{background:#FEE2E2;border-color:var(--lo);color:#991B1B;}
+.cl-del{width:22px;height:22px;border:none;background:none;color:var(--ink4);
+  cursor:pointer;font-size:15px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;border-radius:4px;flex-shrink:0;opacity:0;transition:opacity .15s;}
+.cl-item:hover .cl-del{opacity:1;}
+.cl-del:hover{background:var(--line);color:var(--lo);}
+/* Print-only status symbol */
+.cl-status-sym{display:none;font-size:15px;font-weight:900;flex-shrink:0;padding-top:2px;}
+
+/* FUNNEL NOTES */
+.funnel-notes{padding:12px 28px 16px;border-top:1px solid var(--line);}
+.funnel-notes-lbl{font-size:10px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--ink3);margin-bottom:5px;}
+.funnel-notes-txt{font-size:13px;color:var(--ink);line-height:1.6;
+  outline:none;min-height:38px;border-radius:4px;padding:4px 6px;cursor:text;}
+.funnel-notes-txt:empty::before{content:attr(data-ph);color:var(--ink4);pointer-events:none;}
+.funnel-notes-txt:focus{background:var(--t4);border-radius:4px;}
+
+/* Images */
+.imgs-topbar{display:flex;align-items:center;justify-content:space-between;}
+.imgs-lbl{font-size:11px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--ink3);}
+.imgs-add-btn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line2);
+  background:#fff;padding:5px 10px;border-radius:6px;font-family:var(--ff);
+  font-size:12px;color:var(--ink3);cursor:pointer;transition:all .15s;}
+.imgs-add-btn:hover{border-color:var(--t);color:var(--t);}
+.imgs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.img-item{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;
+  border:1px solid var(--line);background:var(--bg);}
+.img-item img{width:100%;height:100%;object-fit:cover;display:block;}
+.img-del{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;
+  background:rgba(0,0,0,.55);color:#fff;border:none;cursor:pointer;font-size:12px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .15s;}
+.img-item:hover .img-del{opacity:1;}
+.img-item.empty{border:1.5px dashed var(--line2);background:var(--bg);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.img-item.empty::after{content:'+';font-size:18px;color:var(--line2);font-weight:300;
+  transition:color .15s;}
+.img-item.empty:hover{border-color:var(--t);background:var(--t4);}
+.img-item.empty:hover::after{color:var(--t);}
+
+/* Score strip */
+.score-strip{display:flex;align-items:center;justify-content:center;
+  padding:13px 28px;font-size:13px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;color:#fff;gap:10px;}
+.score-strip.hi{background:var(--hi);}
+.score-strip.mid{background:var(--mid);}
+.score-strip.lo{background:var(--lo);}
+.score-strip.na{background:var(--ink3);}
+
+/* BLOCK 2 — NAPOLNENNOST */
+.nap-body{padding:24px 28px;}
+.nap-grid{display:grid;grid-template-columns:1fr 140px 140px;border:1px solid var(--line);
+  border-radius:8px;overflow:hidden;}
+.nap-hrow{display:contents;}
+.nap-hcell{padding:10px 14px;background:var(--t4);border-bottom:2px solid var(--t);
+  font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--t2);}
+.nap-hcell.center{text-align:center;}
+.nap-hcell input{border:none;background:none;font-family:var(--ff);font-size:12px;
+  font-weight:700;color:var(--t2);width:100%;text-align:center;outline:none;cursor:text;}
+.nap-hcell input::placeholder{color:var(--t3);font-weight:500;}
+.nap-row-wrap{display:contents;}
+.nap-row-wrap:hover .nap-cell{background:var(--bg);}
+.nap-cell{padding:10px 14px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;font-size:13px;color:var(--ink);}
+.nap-cell:last-child{border-bottom:none;}
+.nap-cell.center{justify-content:center;gap:4px;}
+.nap-btn{width:30px;height:28px;border:1.5px solid var(--line2);background:#fff;
+  border-radius:5px;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;
+  color:var(--ink4);display:flex;align-items:center;justify-content:center;}
+.nap-btn:hover{border-color:var(--ink3);color:var(--ink);}
+.nap-btn.yes{background:#D1FAE5;border-color:var(--hi);color:#065F46;}
+.nap-btn.partial{background:#FEF3C7;border-color:var(--mid);color:#92400E;}
+.nap-btn.no{background:#FEE2E2;border-color:var(--lo);color:#991B1B;}
+.nap-footer{display:grid;grid-template-columns:1fr 140px 140px;
+  border-top:2px solid var(--t);margin-top:12px;padding-top:10px;}
+.nap-score-cell{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.nap-score-num{font-size:22px;font-weight:800;color:var(--ink);}
+.nap-score-pct{font-size:12px;color:var(--ink3);}
+
+/* BLOCK 3 — PROGNOZ */
+.prog-body{padding:24px 28px;display:flex;flex-direction:column;gap:16px;}
+.prog-autofill-row{display:flex;align-items:center;gap:10px;}
+.prog-note{font-size:12px;color:var(--ink3);}
+.prog-table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+.prog-table th{background:var(--t4);color:var(--t2);font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;padding:11px 16px;
+  text-align:left;border-bottom:2px solid var(--t);}
+.prog-table th:not(:first-child){text-align:center;}
+.prog-table td{padding:11px 16px;border-bottom:1px solid var(--line);
+  font-size:13px;color:var(--ink);vertical-align:top;}
+.prog-table tr:last-child td{border-bottom:none;}
+.prog-table tr:hover td{background:var(--bg);}
+.prog-metric{font-weight:700;}
+.prog-effect{font-weight:700;color:var(--t2);}
+.prog-table td:not(:first-child){text-align:center;}
+td[contenteditable]{cursor:text;outline:none;}
+td[contenteditable]:focus{background:var(--t4);}
+.prog-summary-box{background:var(--t4);border-left:4px solid var(--t);
+  border-radius:0 8px 8px 0;padding:16px 20px;}
+.prog-summary-txt{font-size:13px;color:var(--ink2);line-height:1.6;outline:none;}
+.prog-summary-txt:empty::before{content:attr(data-ph);color:var(--ink4);}
+.prog-payback-row{margin-top:10px;font-size:13px;color:var(--ink3);
+  display:flex;align-items:center;gap:6px;}
+.prog-payback-val{font-weight:700;color:var(--ink);outline:none;}
+.prog-payback-val:empty::before{content:'—';color:var(--ink4);}
+
+/* COMPETITOR TOGGLE */
+.comp-toggle-row{padding:20px 0 20px;display:flex;align-items:center;gap:12px;}
+.comp-toggle-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1.5px solid var(--line2);background:#fff;
+  padding:8px 16px;border-radius:8px;font-family:var(--ff);
+  font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;
+  transition:all .2s;
+}
+.comp-toggle-btn:hover{border-color:var(--cl);color:var(--cl);}
+.comp-toggle-btn.active{background:#EFF6FF;border-color:var(--cl);color:#1D4ED8;}
+.comp-toggle-btn svg{width:14px;height:14px;transition:transform .2s;}
+.comp-toggle-btn.active svg{transform:rotate(180deg);}
+.comp-sep{flex:1;height:1px;background:var(--line);}
+
+/* COMPETITOR SLIDE */
+#comp-slide{display:none;margin-top:0;}
+#comp-slide.on{display:block;}
+#comp-slide .slide-hdr{background:linear-gradient(120deg,#1e3560 0%,#3B82F6 100%);}
+
+/* PRINT */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  @page{size:A4 landscape;margin:0;}
+  html,body{background:#fff!important;background-image:none!important;}
+  .shell{box-shadow:none!important;}
+  .topbar,.slide-hdr-btns,.cl-del,.cl-add-btn,.cl-btns,
+  .imgs-topbar,.imgs-drop-zone,.img-del,.comp-toggle-row,
+  .prog-autofill-row{display:none!important;}
+  .blk{display:block!important;padding:0!important;page-break-inside:avoid;}
+  #comp-slide.on{display:block!important;page-break-before:always;}
+  #blk-napolnennost{page-break-before:always;}
+  #blk-prognoz{page-break-before:always;}
+  .slide{border:none!important;border-radius:0!important;}
+  .slide-hdr{padding:14px 24px!important;}
+  .slide-hdr-title{font-size:17px!important;}
+  .funnel-body{min-height:unset!important;}
+  .col-check{padding:14px 18px!important;}
+  .col-imgs{padding:12px 14px!important;}
+  .cl-item{padding:5px 0!important;}
+  .cl-text{font-size:11px!important;}
+  .cl-num{font-size:10px!important;}
+  .cl-status-sym{display:block!important;}
+  .imgs-grid{gap:4px!important;grid-template-rows:repeat(3,190px)!important;}
+  .img-item{aspect-ratio:unset!important;}
+  .img-item.empty::after{display:none!important;}
+  .funnel-notes{padding:8px 18px 10px!important;}
+  .funnel-notes-lbl{font-size:9px!important;}
+  .funnel-notes-txt{font-size:11px!important;min-height:unset!important;}
+  .nap-body{padding:16px 20px!important;}
+  .prog-body{padding:16px 20px!important;}
+  td[contenteditable]{pointer-events:none;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-inner">
+    <div class="brand">
+      <a href="index.html">
+        <div class="brand-mark">
+          <svg viewBox="0 0 14 14" fill="none"><path d="M7 1L13 7L7 13L1 7Z" fill="white"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Marketplace Guru</div>
+          <div class="brand-sub">Аудит карточки</div>
+        </div>
+      </a>
+    </div>
+    <input class="tb-shop" id="tb-shop" type="text" placeholder="Название магазина..."
+      oninput="state.shopName=this.value;updateTitle();save()">
+    <div class="tb-tabs">
+      <button class="tb-tab on" onclick="switchTab('funnel',this)">Контентная воронка</button>
+      <button class="tb-tab" onclick="switchTab('napolnennost',this)">Наполненность</button>
+      <button class="tb-tab" onclick="switchTab('prognoz',this)">Прогноз</button>
+    </div>
+    <div class="tb-actions">
+      <button class="btn ghost" id="btn-copy" onclick="copyText()">Копировать текст</button>
+      <button class="btn" onclick="window.print()">Экспорт PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK 1: FUNNEL -->
+<div id="blk-funnel" class="blk on">
+  <div class="slide">
+    <div class="slide-hdr">
+      <div class="slide-hdr-title" id="slide-funnel-title">КОНТЕНТНАЯ ВОРОНКА</div>
+      <div class="slide-hdr-btns">
+        <button onclick="resetAll()">Сбросить</button>
+      </div>
+    </div>
+    <div class="funnel-body">
+      <div class="col-check">
+        <button class="cl-add-btn" onclick="addItem()">+ Добавить пункт</button>
+        <div id="funnel-list"></div>
+      </div>
+      <div class="col-imgs"
+        ondragover="event.preventDefault()"
+        ondrop="event.preventDefault();handleFiles(event.dataTransfer.files,false)">
+        <div class="imgs-topbar">
+          <span class="imgs-lbl">Слайды карточки</span>
+          <button class="imgs-add-btn" onclick="document.getElementById('img-inp').click()">
+            + Добавить слайды
+          </button>
+        </div>
+        <div id="imgs-area"></div>
+      </div>
+    </div>
+    <div class="funnel-notes">
+      <div class="funnel-notes-lbl">Выводы</div>
+      <div class="funnel-notes-txt" id="funnel-notes-txt" contenteditable="true"
+        data-ph="Выводы и рекомендации по карточке..."></div>
+    </div>
+    <div class="slide-footer">
+      <div class="score-strip na" id="score-strip">Уровень проработанности — не заполнено</div>
+    </div>
+  </div>
+
+  <!-- COMPETITOR TOGGLE -->
+  <div class="comp-toggle-row">
+    <div class="comp-sep"></div>
+    <button class="comp-toggle-btn" id="comp-toggle-btn" onclick="toggleComp()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить конкурента
+    </button>
+    <div class="comp-sep"></div>
+  </div>
+
+  <!-- COMPETITOR SLIDE -->
+  <div id="comp-slide">
+    <div class="slide">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-hdr-title" id="slide-comp-title">КОНТЕНТНАЯ ВОРОНКА — КОНКУРЕНТ</div>
+          <div style="margin-top:5px;">
+            <input id="comp-name-inp" type="text" placeholder="Название конкурента..."
+              style="border:none;background:rgba(255,255,255,.15);color:#fff;font-family:var(--ff);
+                font-size:13px;font-weight:500;padding:4px 10px;border-radius:5px;min-width:200px;"
+              oninput="state.comp.name=this.value;updateTitle();save()">
+          </div>
+        </div>
+      </div>
+      <div class="funnel-body">
+        <div class="col-check">
+          <div id="comp-list"></div>
+        </div>
+        <div class="col-imgs"
+          ondragover="event.preventDefault()"
+          ondrop="event.preventDefault();handleFiles(event.dataTransfer.files,true)">
+          <div class="imgs-topbar">
+            <span class="imgs-lbl">Слайды конкурента</span>
+            <button class="imgs-add-btn" onclick="document.getElementById('img-inp-comp').click()">
+              + Добавить слайды
+            </button>
+          </div>
+          <div id="comp-imgs-area"></div>
+        </div>
+      </div>
+      <div class="funnel-notes">
+        <div class="funnel-notes-lbl">Выводы</div>
+        <div class="funnel-notes-txt" id="comp-notes-txt" contenteditable="true"
+          data-ph="Выводы и рекомендации по карточке конкурента..."></div>
+      </div>
+      <div class="slide-footer">
+        <div class="score-strip na" id="comp-score-strip">Уровень проработанности — не заполнено</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /blk-funnel -->
+
+<!-- BLOCK 2: NAPOLNENNOST -->
+<div id="blk-napolnennost" class="blk">
+  <div class="slide">
+    <div class="slide-hdr">
+      <div class="slide-hdr-title">НАПОЛНЕННОСТЬ КОНТЕНТА</div>
+    </div>
+    <div class="nap-body">
+      <div class="nap-grid" id="nap-grid"></div>
+      <div class="nap-footer">
+        <div></div>
+        <div class="nap-score-cell">
+          <div class="nap-score-num" id="nap-s1">—</div>
+          <div class="nap-score-pct" id="nap-p1"></div>
+        </div>
+        <div class="nap-score-cell">
+          <div class="nap-score-num" id="nap-s2">—</div>
+          <div class="nap-score-pct" id="nap-p2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK 3: PROGNOZ -->
+<div id="blk-prognoz" class="blk">
+  <div class="slide">
+    <div class="slide-hdr">
+      <div>
+        <div class="slide-hdr-title">ПРОГНОЗ</div>
+        <div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:4px;" id="prog-subtitle"></div>
+      </div>
+    </div>
+    <div class="prog-body">
+      <div class="prog-autofill-row">
+        <button class="btn out" onclick="doAutoFill()">Заполнить автоматически</button>
+        <span class="prog-note" id="prog-note">на основе уровня воронки</span>
+      </div>
+      <table class="prog-table">
+        <thead>
+          <tr>
+            <th>Метрика</th>
+            <th>Текущее состояние</th>
+            <th>После внедрения изменений</th>
+            <th>Эффект</th>
+          </tr>
+        </thead>
+        <tbody id="prog-tbody"></tbody>
+      </table>
+      <div class="prog-summary-box">
+        <div class="prog-summary-txt" id="prog-summary" contenteditable="true"
+          data-ph="Сводный вывод по прогнозу..."></div>
+        <div class="prog-payback-row">
+          Окупаемость:&nbsp;
+          <span class="prog-payback-val" id="prog-payback" contenteditable="true"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /shell -->
+<input type="file" id="img-inp" accept="image/*" multiple style="display:none"
+  onchange="handleFiles(this.files,false)">
+<input type="file" id="img-inp-comp" accept="image/*" multiple style="display:none"
+  onchange="handleFiles(this.files,true)">
+
+<script>
+/* ─── DEFAULT DATA ─── */
+const DEF_FUNNEL=[
+  'Короткое видео',
+  'Главный слайд (топ-3 УТП с инфографикой в стилистике бренда)',
+  'УТП параметры',
+  'УТП качества материалов',
+  'УТП по применению',
+  'Совместимость с устройствами / Размерная сетка',
+  'Слайд с другими линейками/цветами (допродажи)',
+  'Сезонная адаптация',
+  'Слайд с отзывами/рейтингом',
+  'Слайд с упаковкой (или распаковкой)',
+  'Подписка на магазин',
+  'Сертификаты и лицензии',
+  'Информация о товарном бренде + бренде продавца: миссия, ценности, позиционирование',
+];
+const DEF_NAP=[
+  'Фото товара предметное',
+  'Фото товара на модели / в интерьере',
+  'Видеоблоки',
+  'Рич-контент',
+  'Наличие инфографики',
+  'Наличие фирменного шаблона',
+  'Наличие контентной воронки в карточке',
+  'Видео товара на модели',
+];
+
+/* ─── STATE ─── */
+function mkState(){return{
+  shopName:'',
+  funnel:DEF_FUNNEL.map((t,i)=>({id:i+1,text:t,s:null})),
+  nid:DEF_FUNNEL.length+1,
+  notes:'',
+  slides:[],sid:1,
+  comp:{name:'',show:false,st:{},notes:'',slides:[],sid:1},
+  nap:{shop1:'',shop2:'',rows:DEF_NAP.map((t,i)=>({id:i+1,text:t,s1:null,s2:null}))},
+  prog:{rows:[
+    {id:1,metric:'CTR',cur:'',aft:'',eff:''},
+    {id:2,metric:'Конверсия (CR)',cur:'',aft:'',eff:''},
+    {id:3,metric:'Расходы на рекламу',cur:'',aft:'',eff:''},
+  ],summary:'',payback:''},
+  tab:'funnel',
+};}
+let state=mkState();
+
+/* ─── PERSISTENCE ─── */
+const LS='mgAudit3';
+function save(){
+  const d={...state,slides:[]};
+  try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}
+}
+function load(){
+  try{
+    const s=localStorage.getItem(LS);
+    if(s){
+      const p=JSON.parse(s);
+      state={...state,...p,slides:[],sid:p.sid||1};
+      if(!state.notes)state.notes='';
+      if(!state.comp)state.comp={name:'',show:false,st:{},notes:'',slides:[],sid:1};
+      if(!state.comp.notes)state.comp.notes='';
+    }
+  }catch(e){}
+}
+
+/* ─── SCORE ─── */
+function calcF(){
+  const n=state.funnel.length;
+  if(!n)return{sc:0,n:0,pct:0};
+  let sc=0;
+  state.funnel.forEach(it=>{if(it.s==='+')sc+=1;else if(it.s==='≈')sc+=.5;});
+  return{sc,n,pct:Math.round(sc/n*100)};
+}
+function calcN(){
+  const rows=state.nap.rows,n=rows.length;
+  let a=0,b=0;
+  rows.forEach(r=>{
+    if(r.s1==='+')a+=1;else if(r.s1==='≈')a+=.5;
+    if(r.s2==='+')b+=1;else if(r.s2==='≈')b+=.5;
+  });
+  return{a,b,n,pa:Math.round(a/n*100),pb:Math.round(b/n*100)};
+}
+function tier(p){return p<40?'lo':p<70?'mid':'hi';}
+function fmt(sc){return sc%1?sc.toFixed(1):sc;}
+
+/* ─── AUTO PROGNOZ ─── */
+function autoData(pct){
+  if(pct<40)return{
+    rows:[
+      {id:1,metric:'CTR',cur:'Низкий (отсутствие видео и инфографики)',aft:'Высокий (карточки с видео и инфографикой)',eff:'Рост в 1,8–2,2 раза (+80–120%)'},
+      {id:2,metric:'Конверсия (CR)',cur:'Низкий (отсутствие ключевых блоков)',aft:'Высокий (с полной контентной воронкой)',eff:'Рост в 2,0–2,8 раза (+100–180%)'},
+      {id:3,metric:'Расходы на рекламу',cur:'Высокие при низкой отдаче',aft:'Оптимизированные кампании',eff:'Снижение на 50–60%'},
+    ],
+    summary:`При текущем уровне воронки (~${pct}%) комплексная доработка позволит увеличить продажи в 2–2,8 раза при текущем рекламном бюджете, либо сократить расходы на рекламу на 50–60%, сохранив объём продаж. Инвестиции окупятся за 1–1,5 месяца.`,
+    payback:'1–1,5 месяца',
+  };
+  if(pct<70)return{
+    rows:[
+      {id:1,metric:'CTR',cur:'Средний',aft:'Высокий',eff:'Рост в 1,3–1,6 раза (+30–60%)'},
+      {id:2,metric:'Конверсия (CR)',cur:'Средний',aft:'Высокий',eff:'Рост в 1,4–1,8 раза (+40–80%)'},
+      {id:3,metric:'Расходы на рекламу',cur:'Умеренные',aft:'Оптимизированные',eff:'Снижение на 25–35%'},
+    ],
+    summary:`При текущем уровне воронки (~${pct}%) доработка позволит увеличить продажи в 1,4–1,8 раза при текущем бюджете, либо снизить рекламные расходы на 25–35% без потери объёма. Инвестиции окупятся за 1,5–2,5 месяца.`,
+    payback:'1,5–2,5 месяца',
+  };
+  return{
+    rows:[
+      {id:1,metric:'CTR',cur:'Высокий',aft:'Высокий (усиленный)',eff:'Умеренный прирост'},
+      {id:2,metric:'Конверсия (CR)',cur:'~3% для ниши',aft:'~3,3–4,5%',eff:'Рост +10–15%'},
+      {id:3,metric:'Расходы на рекламу',cur:'Эффективные',aft:'Оптимизированные',eff:'Снижение на 8–12%'},
+    ],
+    summary:`Базовая воронка уже проработана. Доработка rich-контента даст умеренный, но стабильный прирост за счёт усиления подачи, допродаж и формирования доверия к бренду. Инвестиции окупятся за 1,5–2,5 месяца.`,
+    payback:'1,5–2,5 месяца',
+  };
+}
+
+/* ─── RENDER ─── */
+function e(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderFunnel(){
+  const list=document.getElementById('funnel-list');
+  if(!list)return;
+  list.innerHTML=state.funnel.map((it,i)=>{
+    const sym=it.s==='+'?'<span class="cl-status-sym" style="color:var(--hi)">+</span>':
+              it.s==='≈'?'<span class="cl-status-sym" style="color:var(--mid)">≈</span>':
+              it.s==='-'?'<span class="cl-status-sym" style="color:var(--lo)">−</span>':
+              '<span class="cl-status-sym" style="color:var(--ink4)">—</span>';
+    return`<div class="cl-item" id="cli-${it.id}">
+      <span class="cl-num">${i+1}.</span>
+      <span class="cl-text" id="clt-${it.id}"
+        onclick="startEdit(${it.id})"
+        onblur="endEdit(${it.id},this)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+      >${e(it.text)}</span>
+      ${sym}
+      <div class="cl-btns">
+        <button class="cl-btn${it.s==='+'?' yes':''}" onclick="setSt(${it.id},'+')">+</button>
+        <button class="cl-btn${it.s==='≈'?' partial':''}" onclick="setSt(${it.id},'≈')">≈</button>
+        <button class="cl-btn${it.s==='-'?' no':''}" onclick="setSt(${it.id},'-')">−</button>
+      </div>
+      <button class="cl-del" onclick="delItem(${it.id})" title="Удалить">×</button>
+    </div>`;
+  }).join('');
+
+  // Images — fixed 12-cell 3:4 grid
+  const area=document.getElementById('imgs-area');
+  if(area){
+    let cells='';
+    for(let i=0;i<12;i++){
+      const s=state.slides[i];
+      if(s){cells+=`<div class="img-item"><img src="${s.src}" loading="lazy"><button class="img-del" onclick="delImg(${s.id})">×</button></div>`;}
+      else{cells+=`<div class="img-item empty" onclick="document.getElementById('img-inp').click()"></div>`;}
+    }
+    area.innerHTML=`<div class="imgs-grid">${cells}</div>`;
+  }
+
+  // Score strip
+  const strip=document.getElementById('score-strip');
+  if(strip){
+    const f=calcF();
+    const any=state.funnel.some(it=>it.s!==null);
+    if(!any){strip.className='score-strip na';strip.textContent='Уровень проработанности — не заполнено';}
+    else{
+      strip.className=`score-strip ${tier(f.pct)}`;
+      strip.textContent=`Уровень проработанности ${fmt(f.sc)}/${f.n} т.е. ${f.pct}%`;
+    }
+  }
+}
+
+function renderComp(){
+  const list=document.getElementById('comp-list');
+  if(!list)return;
+  const st=state.comp.st||{};
+  list.innerHTML=state.funnel.map((it,i)=>{
+    const s=st[it.id]||null;
+    const sym=s==='+'?'<span class="cl-status-sym" style="color:var(--hi)">+</span>':
+              s==='≈'?'<span class="cl-status-sym" style="color:var(--mid)">≈</span>':
+              s==='-'?'<span class="cl-status-sym" style="color:var(--lo)">−</span>':
+              '<span class="cl-status-sym" style="color:var(--ink4)">—</span>';
+    return`<div class="cl-item">
+      <span class="cl-num">${i+1}.</span>
+      <span class="cl-text">${e(it.text)}</span>
+      ${sym}
+      <div class="cl-btns">
+        <button class="cl-btn${s==='+'?' yes':''}" onclick="setCompSt(${it.id},'+')">+</button>
+        <button class="cl-btn${s==='≈'?' partial':''}" onclick="setCompSt(${it.id},'≈')">≈</button>
+        <button class="cl-btn${s==='-'?' no':''}" onclick="setCompSt(${it.id},'-')">−</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Competitor images — fixed 12-cell 3:4 grid
+  const area=document.getElementById('comp-imgs-area');
+  if(area){
+    let cells='';
+    for(let i=0;i<12;i++){
+      const s=state.comp.slides[i];
+      if(s){cells+=`<div class="img-item"><img src="${s.src}" loading="lazy"><button class="img-del" onclick="delCompImg(${s.id})">×</button></div>`;}
+      else{cells+=`<div class="img-item empty" onclick="document.getElementById('img-inp-comp').click()"></div>`;}
+    }
+    area.innerHTML=`<div class="imgs-grid">${cells}</div>`;
+  }
+
+  // Score strip
+  const strip=document.getElementById('comp-score-strip');
+  if(strip){
+    const st2=state.comp.st||{};
+    const any=Object.values(st2).some(v=>v!==null&&v!==undefined);
+    if(!any){strip.className='score-strip na';strip.textContent='Уровень проработанности — не заполнено';}
+    else{
+      const n=state.funnel.length;
+      let sc=0;
+      state.funnel.forEach(it=>{const v=st2[it.id];if(v==='+')sc+=1;else if(v==='≈')sc+=.5;});
+      const pct=Math.round(sc/n*100);
+      strip.className=`score-strip ${tier(pct)}`;
+      strip.textContent=`Уровень проработанности ${fmt(sc)}/${n} т.е. ${pct}%`;
+    }
+  }
+
+  // Toggle button state
+  const btn=document.getElementById('comp-toggle-btn');
+  const slide=document.getElementById('comp-slide');
+  if(btn&&slide){
+    if(state.comp.show){
+      btn.classList.add('active');
+      btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg> Скрыть конкурента`;
+      slide.classList.add('on');
+    }else{
+      btn.classList.remove('active');
+      btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Добавить конкурента`;
+      slide.classList.remove('on');
+    }
+  }
+
+  // Sync competitor name input
+  const inp=document.getElementById('comp-name-inp');
+  if(inp&&inp!==document.activeElement)inp.value=state.comp.name||'';
+}
+
+function renderNap(){
+  const grid=document.getElementById('nap-grid');
+  if(!grid)return;
+  grid.innerHTML=
+    `<div class="nap-hrow">
+      <div class="nap-hcell">Критерий</div>
+      <div class="nap-hcell center">
+        <input id="nap-inp1" type="text" placeholder="Магазин"
+          value="${e(state.nap.shop1||state.shopName)}"
+          oninput="state.nap.shop1=this.value;save()">
+      </div>
+      <div class="nap-hcell center">
+        <input id="nap-inp2" type="text" placeholder="Конкурент (опц.)"
+          value="${e(state.nap.shop2)}"
+          oninput="state.nap.shop2=this.value;save()">
+      </div>
+    </div>`+
+    state.nap.rows.map(r=>`
+    <div class="nap-row-wrap">
+      <div class="nap-cell">${e(r.text)}</div>
+      <div class="nap-cell center">
+        <button class="nap-btn${r.s1==='+'?' yes':''}" onclick="setNap(${r.id},1,'+')">+</button>
+        <button class="nap-btn${r.s1==='≈'?' partial':''}" onclick="setNap(${r.id},1,'≈')">≈</button>
+        <button class="nap-btn${r.s1==='-'?' no':''}" onclick="setNap(${r.id},1,'-')">−</button>
+      </div>
+      <div class="nap-cell center">
+        <button class="nap-btn${r.s2==='+'?' yes':''}" onclick="setNap(${r.id},2,'+')">+</button>
+        <button class="nap-btn${r.s2==='≈'?' partial':''}" onclick="setNap(${r.id},2,'≈')">≈</button>
+        <button class="nap-btn${r.s2==='-'?' no':''}" onclick="setNap(${r.id},2,'-')">−</button>
+      </div>
+    </div>`).join('');
+
+  const sc=calcN();
+  const any1=state.nap.rows.some(r=>r.s1!==null);
+  const any2=state.nap.rows.some(r=>r.s2!==null);
+  document.getElementById('nap-s1').textContent=any1?`${fmt(sc.a)}/${sc.n}`:'—';
+  document.getElementById('nap-p1').textContent=any1?`${sc.pa}%`:'';
+  document.getElementById('nap-s2').textContent=any2?`${fmt(sc.b)}/${sc.n}`:'—';
+  document.getElementById('nap-p2').textContent=any2?`${sc.pb}%`:'';
+}
+
+function renderProg(){
+  const tbody=document.getElementById('prog-tbody');
+  if(!tbody)return;
+  tbody.innerHTML=state.prog.rows.map(r=>`<tr>
+    <td><span class="prog-metric">${e(r.metric)}</span></td>
+    <td contenteditable="true" onblur="setP(${r.id},'cur',this)">${e(r.cur)}</td>
+    <td contenteditable="true" onblur="setP(${r.id},'aft',this)">${e(r.aft)}</td>
+    <td contenteditable="true" class="prog-effect" onblur="setP(${r.id},'eff',this)">${e(r.eff)}</td>
+  </tr>`).join('');
+
+  const sumEl=document.getElementById('prog-summary');
+  const pbEl=document.getElementById('prog-payback');
+  if(sumEl&&sumEl.getAttribute('data-init')!=='1'){
+    sumEl.setAttribute('data-init','1');
+    sumEl.textContent=state.prog.summary;
+    sumEl.onblur=()=>{state.prog.summary=sumEl.textContent.trim();save();};
+  }
+  if(pbEl&&pbEl.getAttribute('data-init')!=='1'){
+    pbEl.setAttribute('data-init','1');
+    pbEl.textContent=state.prog.payback;
+    pbEl.onblur=()=>{state.prog.payback=pbEl.textContent.trim();save();};
+  }
+
+  const f=calcF();
+  const any=state.funnel.some(it=>it.s!==null);
+  const note=document.getElementById('prog-note');
+  if(note)note.textContent=any?`(воронка: ${f.pct}%)`:'на основе уровня воронки';
+  const sub=document.getElementById('prog-subtitle');
+  if(sub)sub.textContent=state.shopName?`Детальный прогноз для ${state.shopName}`:'';
+}
+
+function updateTitle(){
+  const t=document.getElementById('slide-funnel-title');
+  if(t)t.textContent='КОНТЕНТНАЯ ВОРОНКА'+(state.shopName?' — '+state.shopName.toUpperCase():'');
+  const tc=document.getElementById('slide-comp-title');
+  if(tc)tc.textContent='КОНТЕНТНАЯ ВОРОНКА — '+(state.comp.name?state.comp.name.toUpperCase():'КОНКУРЕНТ');
+}
+
+function renderNotes(){
+  const nt=document.getElementById('funnel-notes-txt');
+  if(nt&&nt.getAttribute('data-init')!=='1'){
+    nt.setAttribute('data-init','1');
+    nt.textContent=state.notes||'';
+    nt.oninput=()=>{state.notes=nt.textContent;save();};
+  }
+  const nc=document.getElementById('comp-notes-txt');
+  if(nc&&nc.getAttribute('data-init')!=='1'){
+    nc.setAttribute('data-init','1');
+    nc.textContent=(state.comp&&state.comp.notes)||'';
+    nc.oninput=()=>{if(state.comp)state.comp.notes=nc.textContent;save();};
+  }
+}
+
+function render(){renderFunnel();renderComp();renderNap();renderProg();renderNotes();updateTitle();}
+
+/* ─── ACTIONS ─── */
+function setSt(id,s){
+  const it=state.funnel.find(x=>x.id===id);
+  if(it)it.s=it.s===s?null:s;
+  renderFunnel();save();
+}
+function delItem(id){
+  state.funnel=state.funnel.filter(x=>x.id!==id);
+  renderFunnel();save();
+}
+function addItem(){
+  const id=state.nid++;
+  state.funnel.push({id,text:'Новый пункт',s:null});
+  renderFunnel();save();
+  setTimeout(()=>{const el=document.getElementById(`clt-${id}`);if(el)startEdit(id);},40);
+}
+function startEdit(id){
+  const el=document.getElementById(`clt-${id}`);
+  if(!el)return;
+  el.contentEditable='true';el.classList.add('editing');el.focus();
+  const r=document.createRange(),s=window.getSelection();
+  r.selectNodeContents(el);s.removeAllRanges();s.addRange(r);
+}
+function endEdit(id,el){
+  el.contentEditable='false';el.classList.remove('editing');
+  const it=state.funnel.find(x=>x.id===id);
+  if(it){const t=el.textContent.trim();if(t)it.text=t;}
+  save();
+}
+function toggleComp(){
+  state.comp.show=!state.comp.show;
+  renderComp();save();
+}
+function setCompSt(id,s){
+  if(!state.comp.st)state.comp.st={};
+  state.comp.st[id]=state.comp.st[id]===s?null:s;
+  renderComp();save();
+}
+function delCompImg(id){
+  state.comp.slides=state.comp.slides.filter(s=>s.id!==id);
+  renderComp();
+}
+
+function setNap(id,col,s){
+  const r=state.nap.rows.find(x=>x.id===id);
+  if(!r)return;
+  const k=col===1?'s1':'s2';r[k]=r[k]===s?null:s;
+  renderNap();save();
+}
+function setP(id,field,el){
+  const r=state.prog.rows.find(x=>x.id===id);
+  if(r){r[field]=el.textContent.trim();save();}
+}
+function doAutoFill(){
+  const f=calcF();
+  const any=state.funnel.some(it=>it.s!==null);
+  if(!any){alert('Сначала заполните контентную воронку.');return;}
+  const d=autoData(f.pct);
+  state.prog.rows=d.rows;
+  state.prog.summary=d.summary;
+  state.prog.payback=d.payback;
+  // Force re-init of summary/payback
+  ['prog-summary','prog-payback'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.removeAttribute('data-init');
+  });
+  renderProg();save();
+}
+
+/* ─── IMAGES ─── */
+async function handleFiles(files,isComp=false){
+  if(!files||!files.length)return;
+  for(const f of Array.from(files)){
+    const src=await resize(f);
+    if(isComp){state.comp.slides.push({id:state.comp.sid++,src});}
+    else{state.slides.push({id:state.sid++,src});}
+  }
+  if(isComp){renderComp();document.getElementById('img-inp-comp').value='';}
+  else{renderFunnel();document.getElementById('img-inp').value='';}
+}
+function resize(file,max=640){
+  return new Promise(res=>{
+    const rd=new FileReader();
+    rd.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const cv=document.createElement('canvas');
+        let w=img.width,h=img.height;
+        if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}
+        cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        res(cv.toDataURL('image/jpeg',.82));
+      };
+      img.src=ev.target.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function delImg(id){state.slides=state.slides.filter(s=>s.id!==id);renderFunnel();}
+
+/* ─── TABS ─── */
+function switchTab(tab,btn){
+  state.tab=tab;
+  document.querySelectorAll('.blk').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tb-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('blk-'+tab).classList.add('on');
+  if(btn)btn.classList.add('on');
+  save();
+}
+
+/* ─── COPY TEXT ─── */
+function copyText(){
+  const name=state.shopName||'Магазин';
+  const f=calcF();
+  const any=state.funnel.some(it=>it.s!==null);
+  const scoreStr=any?`${fmt(f.sc)}/${f.n} (~${f.pct}%)`:'не заполнено';
+  const lvl=f.pct>=70?'высокая':f.pct>=40?'средняя':'крайне низкая';
+  let txt=`Краткий аудит ${name}:\n\n`;
+  txt+=`2) Проработка конверсионной воронки в карточке товара — ${lvl}.\n\n`;
+  state.funnel.forEach((it,i)=>{
+    const sym=it.s==='+'?'есть':it.s==='≈'?'частично':it.s==='-'?'нет':'—';
+    txt+=`${i+1}. ${it.text} — ${sym}\n`;
+  });
+  txt+=`\nУровень проработанности: ${scoreStr}\n`;
+  const absent=state.funnel.filter(it=>it.s==='-').map(it=>it.text);
+  if(absent.length){
+    txt+=`\n3) Ключевые проблемы:\n\nОтсутствуют: ${absent.join(', ')}.\n`;
+  }
+  if(state.prog.rows.some(r=>r.eff)){
+    txt+=`\n4) Потенциал по конверсии:\n\n`;
+    state.prog.rows.forEach(r=>{if(r.eff)txt+=`${r.metric}: ${r.eff}\n`;});
+    if(state.prog.summary)txt+=`\n${state.prog.summary}\n`;
+    if(state.prog.payback)txt+=`\nОкупаемость: ${state.prog.payback}.`;
+  }
+  const btn=document.getElementById('btn-copy');
+  const orig=btn.textContent;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject())
+    .catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);})
+    .finally(()=>{btn.textContent='Скопировано ✓';btn.style.color='var(--hi)';setTimeout(()=>{btn.textContent=orig;btn.style.color='';},2000);});
+}
+
+/* ─── RESET ─── */
+function resetAll(){
+  if(!confirm('Сбросить все данные воронки?'))return;
+  state=mkState();
+  document.getElementById('tb-shop').value='';
+  ['prog-summary','prog-payback','funnel-notes-txt','comp-notes-txt'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.removeAttribute('data-init');el.textContent='';}
+  });
+  const ci=document.getElementById('comp-name-inp');if(ci)ci.value='';
+  render();save();
+}
+
+/* ─── INIT ─── */
+load();
+document.getElementById('tb-shop').value=state.shopName||'';
+// Restore active tab
+if(state.tab&&state.tab!=='funnel'){
+  document.querySelectorAll('.blk').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tb-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('blk-'+state.tab).classList.add('on');
+  const tabs=['funnel','napolnennost','prognoz'];
+  const ti=tabs.indexOf(state.tab);
+  if(ti>=0)document.querySelectorAll('.tb-tab')[ti].classList.add('on');
+}
+render();
+</script>
+</body>
+</html>
